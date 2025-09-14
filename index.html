@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bingo Online</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --accent: #ff6b6b;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --b: #ff6b6b;
+            --i: #4ecdc4;
+            --n: #ffd166;
+            --g: #06d6a0;
+            --o: #118ab2;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            color: white;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .card {
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            margin-bottom: 25px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 50px;
+            padding: 14px 35px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            background: linear-gradient(to right, var(--secondary), var(--primary));
+        }
+        
+        .btn-bingo {
+            background: linear-gradient(to right, #ff6b6b, #ff9e6b);
+            font-size: 2.2rem;
+            padding: 22px;
+            border-radius: 18px;
+            margin: 25px 0;
+            animation: pulse 2s infinite;
+            width: 100%;
+            border: none;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 12px 35px rgba(255, 107, 107, 0.6); }
+            100% { transform: scale(1); box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4); }
+        }
+        
+        .bingo-container {
+            max-width: 450px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .bingo-header {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin: 0 auto 12px auto;
+        }
+        
+        .bingo-header-letter {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1.8rem;
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .bingo-header-letter:nth-child(1) { 
+            background: linear-gradient(to bottom, #ff7f7f, #ff6b6b); 
+        }
+        .bingo-header-letter:nth-child(2) { 
+            background: linear-gradient(to bottom, #5fe3c8, #4ecdc4); 
+        }
+        .bingo-header-letter:nth-child(3) { 
+            background: linear-gradient(to bottom, #ffe082, #ffd166); 
+        }
+        .bingo-header-letter:nth-child(4) { 
+            background: linear-gradient(to bottom, #2de0b5, #06d6a0); 
+        }
+        .bingo-header-letter:nth-child(5) { 
+            background: linear-gradient(to bottom, #2a9dce, #118ab2); 
+        }
+        
+        .bingo-card {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin: 0 auto;
+        }
+        
+        .bingo-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+        
+        .bingo-cell:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-3px);
+        }
+        
+        .bingo-cell.selected {
+            background: linear-gradient(to bottom, var(--accent), #ff5252);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+        
+        .bingo-cell.free {
+            background: linear-gradient(to bottom, #5fe3c8, #4ecdc4);
+            color: white;
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+        
+        .number-ball {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(to bottom, #ff7f7f, #ff6b6b);
+            font-weight: bold;
+            margin: 6px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            font-size: 1.2rem;
+        }
+        
+        .big-number {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(to bottom, #ff7f7f, #ff6b6b);
+            font-weight: bold;
+            margin: 20px auto;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            font-size: 2.8rem;
+            animation: appear 0.5s ease-out;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .big-number .letter {
+            font-size: 2.4rem;
+            margin-bottom: 8px;
+            font-weight: 800;
+        }
+        
+        @keyframes appear {
+            0% { transform: scale(0); opacity: 0; }
+            70% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+        
+        .player-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .player-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s;
+        }
+        
+        .player-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(5px);
+        }
+        
+        .mode-selector {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .mode-btn {
+            flex: 1;
+            min-width: 130px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            background: transparent;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            position: relative;
+        }
+        
+        .mode-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .mode-btn.active {
+            background: rgba(255, 255, 255, 0.2);
+            font-weight: bold;
+            border-color: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.1);
+        }
+        
+        .mode-btn .tooltip {
+            visibility: hidden;
+            width: 200px;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .mode-btn:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        .called-number {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 6px;
+            transition: all 0.3s;
+        }
+        
+        .called-number .letter {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+        
+        .called-number:hover {
+            transform: scale(1.1);
+        }
+        
+        /* Historial de balotas */
+        .numbers-history {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+        
+        .numbers-history h5 {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .history-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+        
+        .history-ball {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(to bottom, #ff7f7f, #ff6b6b);
+            font-weight: bold;
+            font-size: 0.9rem;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .history-ball .letter {
+            font-size: 0.7rem;
+            margin-bottom: 1px;
+        }
+        
+        /* Modal de bienvenida */
+        .welcome-modal .modal-content {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border-radius: 20px;
+            border: none;
+        }
+        
+        .welcome-modal .modal-header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .welcome-modal .modal-footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .welcome-icon {
+            font-size: 4rem;
+            color: #ffd166;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(255, 209, 102, 0.8);
+        }
+        
+        /* Pantalla de celebración */
+        #celebration-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .celebration-content {
+            text-align: center;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(255, 255, 255, 0.3);
+            animation: zoomIn 0.5s;
+        }
+        
+        @keyframes zoomIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        .trophy {
+            font-size: 5rem;
+            color: gold;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+            animation: spin 1s ease-in-out;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg) scale(0); }
+            70% { transform: rotate(360deg) scale(1.2); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        
+        .celebration-text {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .celebration-subtext {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        .celebration-btn {
+            background: linear-gradient(to right, #ff6b6b, #ff9e6b);
+            border: none;
+            border-radius: 50px;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .celebration-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            opacity: 0.8;
+            animation: fall linear forwards;
+        }
+        
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Pantalla de ganador para jugador */
+        #winner-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .winner-content {
+            text-align: center;
+            background: linear-gradient(135deg, #06d6a0 0%, #118ab2 100%);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(255, 255, 255, 0.3);
+            animation: zoomIn 0.5s;
+            max-width: 90%;
+            width: 500px;
+        }
+        
+        .winner-trophy {
+            font-size: 5rem;
+            color: gold;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+        }
+        
+        .winner-text {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .winner-subtext {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Botones de acción para líder */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .action-btn {
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            border: none;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+        }
+        
+        .btn-restart {
+            background: linear-gradient(to right, #ff6b6b, #ff9e6b);
+            color: white;
+        }
+        
+        .btn-continue {
+            background: linear-gradient(to right, #4ecdc4, #06d6a0);
+            color: white;
+        }
+        
+        /* Botón de personalización */
+        .customize-btn {
+            position: absolute;
+            top: -50px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+        
+        .customize-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-3px) rotate(15deg);
+        }
+        
+        /* Modal de personalización */
+        .customize-modal .modal-content {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border-radius: 20px;
+            border: none;
+        }
+        
+        .customize-modal .modal-header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .customize-modal .modal-footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin: 5px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+        
+        .color-option.selected {
+            border-color: white;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .bingo-cell {
+                font-size: 1.1rem;
+            }
+            
+            .btn-bingo {
+                font-size: 1.8rem;
+                padding: 18px;
+            }
+            
+            .big-number {
+                width: 110px;
+                height: 110px;
+                font-size: 2.2rem;
+            }
+            
+            .big-number .letter {
+                font-size: 1.8rem;
+            }
+            
+            .bingo-header-letter {
+                font-size: 1.5rem;
+            }
+            
+            .history-ball {
+                width: 35px;
+                height: 35px;
+                font-size: 0.8rem;
+            }
+            
+            .celebration-text {
+                font-size: 1.5rem;
+            }
+            
+            .celebration-subtext {
+                font-size: 1.2rem;
+            }
+            
+            .winner-text {
+                font-size: 1.8rem;
+            }
+            
+            .winner-subtext {
+                font-size: 1.2rem;
+            }
+            
+            .winner-content {
+                padding: 25px;
+                width: 90%;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .action-btn {
+                width: 100%;
+            }
+        }
+        
+        .screen {
+            display: none;
+        }
+        
+        #home-screen {
+            display: block;
+        }
+        
+        h1, h2, h3, h4 {
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .connection-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .connection-status .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+            background: #4ecdc4;
+        }
+        
+        .game-ended {
+            position: relative;
+        }
+        
+        .game-ended::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 20px;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Modal de Bienvenida -->
+    <div class="modal fade welcome-modal" id="welcomeModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title">¡Bienvenido al Bingo Online!</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div class="welcome-icon">
+                        <i class="fas fa-dice"></i>
+                    </div>
+                    <h3>¡Diviértete jugando al Bingo!</h3>
+                    <p>Únete a una sala existente o crea una nueva para comenzar a jugar con tus amigos.</p>
+                    <div class="mt-4">
+                        <h5>Instrucciones rápidas:</h5>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check-circle me-2 text-success"></i>Marca los números en tu cartón cuando sean llamados</li>
+                            <li><i class="fas fa-check-circle me-2 text-success"></i>Cuando completes el patrón requerido, presiona "BINGO!"</li>
+                            <li><i class="fas fa-check-circle me-2 text-success"></i>¡El líder verificará tu cartón y celebrará contigo!</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">¡Comenzar!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container py-5">
+        <!-- Pantalla de inicio -->
+        <div id="home-screen" class="card p-4 text-center">
+            <h1 class="display-4 mb-4"><i class="fas fa-dice me-2"></i>Bingo Online</h1>
+            <div class="row mt-5">
+                <div class="col-md-6 mb-4">
+                    <div class="card-body">
+                        <h3><i class="fas fa-crown me-2"></i>Líder de Sala</h3>
+                        <p>Crea una sala y gestiona el juego</p>
+                        <button id="create-room-btn" class="btn btn-primary mt-3">Crear Sala</button>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="card-body">
+                        <h3><i class="fas fa-users me-2"></i>Jugador</h3>
+                        <p>Únete a una sala existente</p>
+                        <div class="input-group mt-3">
+                            <input type="text" id="room-code-input" class="form-control" placeholder="Código de sala">
+                            <button id="join-room-btn" class="btn btn-primary">Unirse</button>
+                        </div>
+                        <div class="mt-3">
+                            <button id="scan-qr-btn" class="btn btn-outline-light"><i class="fas fa-qrcode me-2"></i>Escanear QR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vista del Líder -->
+        <div id="leader-screen" class="card p-4 screen">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-crown me-2"></i>Sala: <span id="room-code-display">----</span></h2>
+                <button id="back-to-home-leader" class="btn btn-outline-light"><i class="fas fa-home me-2"></i>Salir</button>
+            </div>
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="text-center mb-4">
+                        <h4>Número actual:</h4>
+                        <div id="big-current-number" class="big-number">
+                            <div class="letter">--</div>
+                            <div class="number">--</div>
+                        </div>
+                        <button id="next-number-btn" class="btn btn-primary btn-lg mt-3">Siguiente Número</button>
+                    </div>
+                    <div class="numbers-history">
+                        <h5>Historial de Balotas</h5>
+                        <div id="history-container" class="history-container">
+                            <!-- Las balotas del historial se generarán con JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h4>Modo de juego:</h4>
+                    <div class="mode-selector mb-3">
+                        <button class="mode-btn active" data-mode="full" data-tooltip="Debes completar todo el cartón">
+                            Cartón Lleno
+                            <span class="tooltip">Debes completar todo el cartón</span>
+                        </button>
+                        <button class="mode-btn" data-mode="line" data-tooltip="Una línea horizontal, vertical o diagonal completa">
+                            Línea
+                            <span class="tooltip">Una línea horizontal, vertical o diagonal completa</span>
+                        </button>
+                        <button class="mode-btn" data-mode="two-lines" data-tooltip="Dos líneas completas (horizontales, verticales o diagonales)">
+                            Dos Líneas
+                            <span class="tooltip">Dos líneas completas (horizontales, verticales o diagonales)</span>
+                        </button>
+                        <button class="mode-btn" data-mode="x-pattern" data-tooltip="Patrón en forma de X (diagonales principales)">
+                            Patrón X
+                            <span class="tooltip">Patrón en forma de X (diagonales principales)</span>
+                        </button>
+                    </div>
+                    <div class="mt-3">
+                        <h4>Jugadores (<span id="players-count">0</span>):</h4>
+                        <div id="players-list" class="player-list"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-4">
+                <div id="qrcode" class="mb-3"></div>
+                <p>Escanear QR para unirse</p>
+            </div>
+            
+            <!-- Botones de acción para el líder -->
+            <div id="leader-action-buttons" class="action-buttons mt-4" style="display: none;">
+                <button id="restart-game-btn" class="action-btn btn-restart">Empezar de Nuevo</button>
+                <button id="continue-game-btn" class="action-btn btn-continue">Continuar Juego</button>
+            </div>
+        </div>
+
+        <!-- Vista del Jugador -->
+        <div id="player-screen" class="screen">
+            <div class="card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h2><i class="fas fa-user me-2"></i>Sala: <span id="player-room-code">----</span></h2>
+                    <button id="back-to-home-player" class="btn btn-outline-light"><i class="fas fa-home me-2"></i>Salir</button>
+                </div>
+                <div class="text-center mb-3">
+                    <h3>Número actual:</h3>
+                    <div id="current-number-player" class="big-number">
+                        <div class="letter">--</div>
+                        <div class="number">--</div>
+                    </div>
+                </div>
+                
+                <div class="numbers-history">
+                    <h5>Historial de Balotas</h5>
+                    <div id="player-history-container" class="history-container">
+                        <!-- Las balotas del historial se generarán con JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="card p-4 mb-4">
+                <h3 class="text-center mb-4">Tu Cartón de Bingo</h3>
+                <div class="bingo-container">
+                    <button id="customize-card-btn" class="customize-btn" title="Personalizar cartón">
+                        <i class="fas fa-pencil-alt"></i>
+                    </button>
+                    <div class="bingo-header">
+                        <div class="bingo-header-letter">B</div>
+                        <div class="bingo-header-letter">I</div>
+                        <div class="bingo-header-letter">N</div>
+                        <div class="bingo-header-letter">G</div>
+                        <div class="bingo-header-letter">O</div>
+                    </div>
+                    <div class="bingo-card" id="bingo-card-container">
+                        <!-- Las celdas se generarán con JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button id="bingo-btn" class="btn-bingo"><i class="fas fa-trophy me-2"></i>BINGO!</button>
+            </div>
+        </div>
+
+        <!-- Pantalla de Celebración (para líder) -->
+        <div id="celebration-screen">
+            <div class="celebration-content">
+                <div class="trophy">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="celebration-text">
+                    <span class="player-name" id="winner-name">Jugador</span> ¡HA CANTADO BINGO!
+                </div>
+                <div class="celebration-subtext">
+                    ¡FELICITACIONES! EL BINGO ES CORRECTO
+                </div>
+                <button id="celebration-close-btn" class="celebration-btn">Continuar</button>
+            </div>
+        </div>
+
+        <!-- Pantalla de Ganador (para jugador) -->
+        <div id="winner-screen">
+            <div class="winner-content">
+                <div class="winner-trophy">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="winner-text">
+                    ¡FELICIDADES!
+                </div>
+                <div class="winner-subtext">
+                    ¡Has ganado el Bingo!
+                </div>
+                <button id="winner-close-btn" class="celebration-btn">Continuar</button>
+            </div>
+        </div>
+
+        <!-- Modal para resultados -->
+        <div class="modal fade" id="result-modal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Resultado del Bingo</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <i id="result-icon" class="fas fa-check-circle fa-5x text-success mb-3"></i>
+                        <h3 id="result-message">¡Bingo válido!</h3>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal para escanear QR -->
+        <div class="modal fade" id="qr-scanner-modal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Escanear código QR</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <p>Para una implementación real, aquí iría un escáner QR</p>
+                        <p>Código de sala: <span id="demo-room-code">ABCDE</span></p>
+                        <button id="use-demo-code" class="btn btn-primary">Usar este código</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de personalización -->
+        <div class="modal fade customize-modal" id="customizeModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Personalizar Cartón</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Color de fondo:</label>
+                            <div class="d-flex flex-wrap">
+                                <div class="color-option selected" style="background-color: rgba(255, 255, 255, 0.15);" data-color="rgba(255, 255, 255, 0.15)"></div>
+                                <div class="color-option" style="background-color: #ffe6e6;" data-color="#ffe6e6"></div>
+                                <div class="color-option" style="background-color: #e6f7ff;" data-color="#e6f7ff"></div>
+                                <div class="color-option" style="background-color: #f0ffe6;" data-color="#f0ffe6"></div>
+                                <div class="color-option" style="background-color: #fffae6;" data-color="#fffae6"></div>
+                                <div class="color-option" style="background-color: #f9e6ff;" data-color="#f9e6ff"></div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Color de selección:</label>
+                            <div class="d-flex flex-wrap">
+                                <div class="color-option selected" style="background: linear-gradient(to bottom, #ff6b6b, #ff5252);" data-color="gradient-red"></div>
+                                <div class="color-option" style="background: linear-gradient(to bottom, #4ecdc4, #2de0b5);" data-color="gradient-teal"></div>
+                                <div class="color-option" style="background: linear-gradient(to bottom, #ffd166, #ffb74d);" data-color="gradient-yellow"></div>
+                                <div class="color-option" style="background: linear-gradient(to bottom, #118ab2, #0a6c8f);" data-color="gradient-blue"></div>
+                                <div class="color-option" style="background: linear-gradient(to bottom, #9b5de5, #7e3cc9);" data-color="gradient-purple"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-primary" id="apply-customization">Aplicar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="connection-status" class="connection-status screen">
+        <div class="dot"></div>
+        <span>Conectado</span>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Variables globales
+        let currentScreen = 'home';
+        let playerName = '';
+        let roomCode = '';
+        let isLeader = false;
+        let bingoCard = [];
+        let selectedNumbers = [];
+        let calledNumbers = [];
+        let gameMode = 'full';
+        let connectionInterval;
+        let playerId = Math.random().toString(36).substring(2, 15);
+        let gameEnded = false;
+        let cardBackgroundColor = 'rgba(255, 255, 255, 0.15)';
+        let selectedColor = 'gradient-red';
+        
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("Página cargada correctamente");
+            
+            // Ocultar pantallas de celebración por defecto
+            document.getElementById('celebration-screen').style.display = 'none';
+            document.getElementById('winner-screen').style.display = 'none';
+            
+            // Mostrar modal de bienvenida
+            const welcomeModal = new bootstrap.Modal(document.getElementById('welcomeModal'));
+            welcomeModal.show();
+            
+            // Configurar event listeners
+            document.getElementById('create-room-btn').addEventListener('click', createRoom);
+            document.getElementById('join-room-btn').addEventListener('click', joinRoom);
+            document.getElementById('scan-qr-btn').addEventListener('click', showQRScanner);
+            document.getElementById('back-to-home-leader').addEventListener('click', goBackToHome);
+            document.getElementById('back-to-home-player').addEventListener('click', goBackToHome);
+            document.getElementById('next-number-btn').addEventListener('click', callNextNumber);
+            document.getElementById('bingo-btn').addEventListener('click', claimBingo);
+            document.getElementById('use-demo-code').addEventListener('click', useDemoCode);
+            document.getElementById('celebration-close-btn').addEventListener('click', closeCelebration);
+            document.getElementById('winner-close-btn').addEventListener('click', closeWinnerScreen);
+            document.getElementById('customize-card-btn').addEventListener('click', showCustomizeModal);
+            document.getElementById('apply-customization').addEventListener('click', applyCustomization);
+            document.getElementById('restart-game-btn').addEventListener('click', restartGame);
+            document.getElementById('continue-game-btn').addEventListener('click', continueGame);
+            
+            // Configurar selección de colores
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    // Remover selección anterior
+                    this.parentElement.querySelectorAll('.color-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Agregar selección nueva
+                    this.classList.add('selected');
+                });
+            });
+            
+            // Configurar modos de juego
+            setupGameModes();
+            
+            // Inicializar pantallas
+            showScreen('home');
+        });
+        
+        // Funciones de navegación
+        function showScreen(screen) {
+            console.log("Mostrando pantalla:", screen);
+            
+            // Ocultar todas las pantallas
+            document.getElementById('home-screen').style.display = 'none';
+            document.getElementById('leader-screen').style.display = 'none';
+            document.getElementById('player-screen').style.display = 'none';
+            document.getElementById('connection-status').style.display = 'none';
+            
+            // Mostrar la pantalla solicitada
+            currentScreen = screen;
+            switch(screen) {
+                case 'home':
+                    document.getElementById('home-screen').style.display = 'block';
+                    clearInterval(connectionInterval);
+                    break;
+                case 'leader':
+                    document.getElementById('leader-screen').style.display = 'block';
+                    document.getElementById('connection-status').style.display = 'flex';
+                    startLeaderConnection();
+                    break;
+                case 'player':
+                    document.getElementById('player-screen').style.display = 'block';
+                    document.getElementById('connection-status').style.display = 'flex';
+                    startPlayerConnection();
+                    break;
+            }
+        }
+        
+        function goBackToHome() {
+            if (isLeader) {
+                // Si es líder, eliminar la sala
+                localStorage.removeItem(`bingo-room-${roomCode}`);
+                localStorage.removeItem(`bingo-players-${roomCode}`);
+            } else {
+                // Si es jugador, eliminar del registro de jugadores
+                const players = JSON.parse(localStorage.getItem(`bingo-players-${roomCode}`) || '[]');
+                const updatedPlayers = players.filter(p => p.id !== playerId);
+                localStorage.setItem(`bingo-players-${roomCode}`, JSON.stringify(updatedPlayers));
+            }
+            
+            clearInterval(connectionInterval);
+            showScreen('home');
+        }
+        
+        // Sistema de conexión
+        function startLeaderConnection() {
+            // Inicializar números llamados si no existen
+            if (!calledNumbers || calledNumbers.length === 0) {
+                calledNumbers = [];
+            }
+            
+            // Guardar información de la sala
+            localStorage.setItem(`bingo-room-${roomCode}`, JSON.stringify({
+                code: roomCode,
+                numbers: calledNumbers,
+                currentNumber: null,
+                leader: true,
+                gameMode: gameMode,
+                gameEnded: false
+            }));
+            
+            // Inicializar lista de jugadores si no existe
+            if (!localStorage.getItem(`bingo-players-${roomCode}`)) {
+                localStorage.setItem(`bingo-players-${roomCode}`, JSON.stringify([]));
+            }
+            
+            // Actualizar lista de jugadores inicial
+            const players = JSON.parse(localStorage.getItem(`bingo-players-${roomCode}`) || '[]');
+            updatePlayersList(players);
+            
+            // Actualizar historial inicial
+            updateHistory();
+            
+            // Verificar regularmente si hay nuevos jugadores y actualizaciones
+            connectionInterval = setInterval(function() {
+                const roomData = JSON.parse(localStorage.getItem(`bingo-room-${roomCode}`) || '{}');
+                const players = JSON.parse(localStorage.getItem(`bingo-players-${roomCode}`) || '[]');
+                
+                updatePlayersList(players);
+                
+                // Actualizar estado del juego
+                if (roomData.gameEnded) {
+                    gameEnded = true;
+                    document.getElementById('leader-screen').classList.add('game-ended');
+                    document.getElementById('leader-action-buttons').style.display = 'flex';
+                } else {
+                    gameEnded = false;
+                    document.getElementById('leader-screen').classList.remove('game-ended');
+                    document.getElementById('leader-action-buttons').style.display = 'none';
+                }
+                
+                // Verificar si hay bingos reclamados
+                if (roomData.bingoClaim) {
+                    const isValid = verifyBingoForPlayer(roomData.bingoClaim.selectedNumbers);
+                    
+                    if (isValid) {
+                        showCelebration(roomData.bingoClaim.player, isValid);
+                        
+                        // Notificar al jugador que su bingo fue validado
+                        if (roomData.bingoClaim.playerId) {
+                            // Guardar información de ganador para que el jugador la vea
+                            localStorage.setItem(`bingo-winner-${roomData.bingoClaim.playerId}`, JSON.stringify({
+                                valid: true,
+                                player: roomData.bingoClaim.player
+                            }));
+                        }
+                        
+                        // Finalizar el juego
+                        roomData.gameEnded = true;
+                        localStorage.setItem(`bingo-room-${roomCode}`, JSON.stringify(roomData));
+                    } else {
+                        // Notificar al jugador que su bingo no es válido
+                        if (roomData.bingoClaim.playerId) {
+                            localStorage.setItem(`bingo-winner-${roomData.bingoClaim.playerId}`, JSON.stringify({
+                                valid: false,
+                                player: roomData.bingoClaim.player
+                            }));
+                        }
+                    }
+                    
+                    // Eliminar la reclamación para no mostrar repetidamente
+                    delete roomData.bingoClaim;
+                    localStorage.setItem(`bingo-room-${roomCode}`, JSON.stringify(roomData));
+                }
+            }, 2000);
+        }
+        
+        function startPlayerConnection() {
+            // Registrar jugador en la sala
+            const players = JSON.parse(localStorage.getItem(`bingo-players-${roomCode}`) || '[]');
+            
+            // Verificar si el jugador ya está registrado
+            if (!players.find(p => p.id === playerId)) {
+                players.push({
+                    id: playerId,
+                    name: playerName,
+                    room: roomCode
+                });
+                localStorage.setItem(`bingo-players-${roomCode}`, JSON.stringify(players));
+            }
+            
+            // Cargar números ya llamados
+            const roomData = JSON.parse(localStorage.getItem(`bingo-room-${roomCode}`) || '{}');
+            if (roomData.numbers) {
+                calledNumbers = roomData.numbers;
+                updateHistory();
+                
+                // Actualizar número actual si existe
+                if (roomData.currentNumber) {
+                    const letter = getLetterForNumber(roomData.currentNumber);
+                    document.getElementById('current-number-player').querySelector('.letter').textContent = letter;
+                    document.getElementById('current-number-player').querySelector('.number').textContent = roomData.currentNumber;
+                }
+            }
+            
+            // Generar cartón de bingo
+            generateBingoCard();
+            
+            // Verificar regularmente si hay nuevos números
+            connectionInterval = setInterval(function() {
+                const roomData = JSON.parse(localStorage.getItem(`bingo-room-${roomCode}`) || '{}');
+                
+                // Actualizar números llamados
+                if (roomData.numbers && roomData.numbers.length !== calledNumbers.length) {
+                    calledNumbers = roomData.numbers;
+                    updateHistory();
+                }
+                
+                // Actualizar número actual
+                if (roomData.currentNumber) {
+                    const letter = getLetterForNumber(roomData.currentNumber);
+                    document.getElementById('current-number-player').querySelector('.letter').textContent = letter;
+                    document.getElementById('current-number-player').querySelector('.number').textContent = roomData.currentNumber;
+                }
+                
+                // Verificar si el jugador ha ganado
+                const winnerData = JSON.parse(localStorage.getItem(`bingo-winner-${playerId}`) || '{}');
+                if (winnerData.valid) {
+                    // Mostrar pantalla de ganador
+                    showWinnerScreen();
+                    // Limpiar el estado de ganador
+                    localStorage.removeItem(`bingo-winner-${playerId}`);
+                } else if (winnerData.valid === false) {
+                    // Mostrar mensaje de error
+                    alert("Tu bingo no es válido. Verifica que todas las casillas marcadas correspondan a números que han salido.");
+                    // Limpiar el estado
+                    localStorage.removeItem(`bingo-winner-${playerId}`);
+                }
+            }, 1000);
+        }
+        
+        function updatePlayersList(players) {
+            const playersList = document.getElementById('players-list');
+            const playersCount = document.getElementById('players-count');
+            
+            playersList.innerHTML = '';
+            playersCount.textContent = players.length;
+            
+            players.forEach(player => {
+                const playerItem = document.createElement('div');
+                playerItem.className = 'player-item';
+                playerItem.innerHTML = `
+                    <div>${player.name}</div>
+                    <div class="badge bg-success">Conectado</div>
+                `;
+                playersList.appendChild(playerItem);
+            });
+        }
+        
+        function updateHistory() {
+            // Actualizar historial para el líder
+            const historyContainer = document.getElementById('history-container');
+            if (historyContainer) {
+                historyContainer.innerHTML = '';
+            }
+            
+            // Actualizar historial para el jugador
+            const playerHistoryContainer = document.getElementById('player-history-container');
+            if (playerHistoryContainer) {
+                playerHistoryContainer.innerHTML = '';
+            }
+            
+            calledNumbers.forEach(number => {
+                const letter = getLetterForNumber(number);
+                
+                // Crear elemento para el historial
+                const historyBall = document.createElement('div');
+                historyBall.className = 'history-ball';
+                historyBall.innerHTML = `
+                    <div class="letter">${letter}</div>
+                    <div>${number}</div>
+                `;
+                
+                // Añadir al historial correspondiente
+                if (historyContainer) {
+                    historyContainer.appendChild(historyBall.cloneNode(true));
+                }
+                if (playerHistoryContainer) {
+                    playerHistoryContainer.appendChild(historyBall.cloneNode(true));
+                }
+            });
+            
+            // Hacer scroll al final del historial
+            if (historyContainer) {
+                historyContainer.scrollTop = historyContainer.scrollHeight;
+            }
+            if (playerHistoryContainer) {
+                playerHistoryContainer.scrollTop = playerHistoryContainer.scrollHeight;
+            }
+        }
+        
+        // Funciones de sala
+        function generateRoomCode() {
+            return Math.random().toString(36).substring(2, 7).toUpperCase();
+        }
+        
+        function createRoom() {
+            console.log("Creando sala...");
+            isLeader = true;
+            roomCode = generateRoomCode();
+            document.getElementById('room-code-display').textContent = roomCode;
+            
+            // Reiniciar números llamados
+            calledNumbers = [];
+            gameEnded = false;
+            
+            // Simular generación de código QR
+            const qrCodeDiv = document.getElementById('qrcode');
+            qrCodeDiv.innerHTML = '';
+            const qrCanvas = document.createElement('canvas');
+            qrCodeDiv.appendChild(qrCanvas);
+            
+            // Dibujar un QR simulado
+            const ctx = qrCanvas.getContext('2d');
+            qrCanvas.width = 150;
+            qrCanvas.height = 150;
+            ctx.fillStyle = '#6a11cb';
+            ctx.fillRect(0, 0, 150, 150);
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 20px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(roomCode, 75, 75);
+            
+            showScreen('leader');
+        }
+        
+        function joinRoom() {
+            isLeader = false;
+            const code = document.getElementById('room-code-input').value.trim().toUpperCase();
+            
+            if (code.length < 3) {
+                alert('Por favor, introduce un código de sala válido (mínimo 3 caracteres)');
+                return;
+            }
+            
+            // Verificar si la sala existe
+            const roomData = localStorage.getItem(`bingo-room-${code}`);
+            if (!roomData) {
+                alert('No se encontró una sala con ese código');
+                return;
+            }
+            
+            roomCode = code;
+            document.getElementById('player-room-code').textContent = roomCode;
+            
+            // Pedir nombre al jugador
+            playerName = prompt('Introduce tu nombre:', 'Jugador ' + Math.floor(Math.random() * 100));
+            if (!playerName) playerName = 'Jugador ' + Math.floor(Math.random() * 100);
+            
+            showScreen('player');
+        }
+        
+        function showQRScanner() {
+            // Simular escáner QR
+            const qrScannerModal = new bootstrap.Modal(document.getElementById('qr-scanner-modal'));
+            qrScannerModal.show();
+        }
+        
+        function useDemoCode() {
+            document.getElementById('room-code-input').value = document.getElementById('demo-room-code').textContent;
+            const qrScannerModal = bootstrap.Modal.getInstance(document.getElementById('qr-scanner-modal'));
+            qrScannerModal.hide();
+        }
+        
+        function setupGameModes() {
+            const modeButtons = document.querySelectorAll('.mode-btn');
+            
+            modeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remover clase active de todos los botones
+                    modeButtons.forEach(btn => btn.classList.remove('active'));
+                    
+                    // Agregar clase active al botón clickeado
+                    this.classList.add('active');
+                    
+                    // Cambiar el modo de juego
+                    gameMode = this.getAttribute('data-mode');
+                    console.log("Modo de juego cambiado a:", gameMode);
+                    
+                    // Actualizar en el almacenamiento si es líder
+                    if (isLeader) {
+                        const roomData = JSON.parse(localStorage.getItem(`bingo-room-${roomCode}`) || '{}');
+                        roomData.gameMode = gameMode;
+                        localStorage.setItem(`bingo-room-${roomCode}`, JSON.stringify(roomData));
+                    }
+                });
+            });
+        }
+        
+        function getLetterForNumber(number) {
+            if (number <= 15) return 'B';
+            if (number <= 30) return 'I';
+            if (number <= 45) return 'N';
+            if (number <= 60) return 'G';
+            return 'O';
+        }
+        
+        function callNextNumber() {
+            if (gameEnded) {
+                alert("El juego ha terminado. Presiona 'Empezar de Nuevo' o 'Continuar Juego'.");
+                return;
+            }
+            
+            // Generar número aleatorio que no haya sido llamado
+            let number;
+            do {
+                number = Math.floor(Math.random() * 75) + 1;
+            } while (calledNumbers.includes(number));
+            
+            calledNumbers.push(number);
+            const letter = getLetterForNumber(number);
+            
+            // Actualizar UI con número grande
+            const bigNumberElement = document.getElementById('big-current-number');
+            bigNumberElement.querySelector('.letter').textContent = letter;
+            bigNumberElement.querySelector('.number').textContent = number;
+            
+            // Actualizar almacenamiento para que los jugadores reciban el número
+            const roomData = JSON.parse(localStorage.getItem(`bingo-room-${roomCode}`) || '{}');
+            roomData.numbers = calledNumbers;
+            roomData.currentNumber = number;
+            localStorage.setItem(`bingo-room-${roomCode}`, JSON.stringify(roomData));
+            
+            // Actualizar historial
+            updateHistory();
+        }
+        
+        function generateBingoCard() {
+            // Limpiar cartón existente
+            const bingoCardContainer = document.getElementById('bingo-card-container');
+            bingoCardContainer.innerHTML = '';
+            bingoCard = [];
+            selectedNumbers = [];
+            
+            // Generar números para cada columna (B-I-N-G-O)
+            const ranges = [
+                { min: 1, max: 15 },   // B
+                { min: 16, max: 30 },  // I
+                { min: 31, max: 45 },  // N
+                { min: 46, max: 60 },  // G
+                { min: 61, max: 75 }   // O
+            ];
+            
+            // Crear matriz de números para el cartón
+            for (let col = 0; col < 5; col++) {
+                const column = [];
+                const usedNumbers = new Set();
+                
+                for (let row = 0; row < 5; row++) {
+                    // El centro es espacio libre
+                    if (col === 2 && row === 2) {
+                        column.push('FREE');
+                        continue;
+                    }
+                    
+                    let num;
+                    do {
+                        num = Math.floor(Math.random() * (ranges[col].max - ranges[col].min + 1)) + ranges[col].min;
+                    } while (usedNumbers.has(num));
+                    
+                    usedNumbers.add(num);
+                    column.push(num);
+                }
+                
+                bingoCard.push(column);
+            }
+            
+            // Renderizar cartón
+            for (let row = 0; row < 5; row++) {
+                for (let col = 0; col < 5; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'bingo-cell';
+                    
+                    // Aplicar color de fondo personalizado
+                    cell.style.background = cardBackgroundColor;
+                    
+                    if (row === 2 && col === 2) {
+                        cell.classList.add('free');
+                        cell.textContent = 'FREE';
+                    } else {
+                        cell.textContent = bingoCard[col][row];
+                    }
+                    
+                    cell.addEventListener('click', () => {
+                        if (!cell.classList.contains('free')) {
+                            cell.classList.toggle('selected');
+                            
+                            // Aplicar color de selección personalizado
+                            if (cell.classList.contains('selected')) {
+                                if (selectedColor === 'gradient-red') {
+                                    cell.style.background = 'linear-gradient(to bottom, #ff6b6b, #ff5252)';
+                                } else if (selectedColor === 'gradient-teal') {
+                                    cell.style.background = 'linear-gradient(to bottom, #4ecdc4, #2de0b5)';
+                                } else if (selectedColor === 'gradient-yellow') {
+                                    cell.style.background = 'linear-gradient(to bottom, #ffd166, #ffb74d)';
+                                } else if (selectedColor === 'gradient-blue') {
+                                    cell.style.background = 'linear-gradient(to bottom, #118ab2, #0a6c8f)';
+                                } else if (selectedColor === 'gradient-purple') {
+                                    cell.style.background = 'linear-gradient(to bottom, #9b5de5, #7e3cc9)';
+                                }
+                            } else {
+                                cell.style.background = cardBackgroundColor;
+                            }
+                            
+                            const number = parseInt(cell.textContent);
+                            
+                            if (selectedNumbers.includes(number)) {
+                                selectedNumbers = selectedNumbers.filter(n => n !== number);
+                            } else {
+                                selectedNumbers.push(number);
+                            }
+                        }
+                    });
+                    
+                    bingoCardContainer.appendChild(cell);
+                }
+            }
+        }
+        
+        function claimBingo() {
+            if (gameEnded) {
+                alert("El juego ha terminado. Espera a que el líder inicie una nueva partida.");
+                return;
+            }
+            
+            // Verificar que se han seleccionado números
+            if (selectedNumbers.length === 0) {
+                alert("Debes seleccionar al menos un número para cantar bingo.");
+                return;
+            }
+            
+            // Enviar notificación al líder
+            const roomData = JSON.parse(localStorage.getItem(`bingo-room-${roomCode}`) || '{}');
+            roomData.bingoClaim = {
+                player: playerName,
+                playerId: playerId,
+                selectedNumbers: selectedNumbers,
+                time: new Date().toLocaleTimeString()
+            };
+            localStorage.setItem(`bingo-room-${roomCode}`, JSON.stringify(roomData));
+            
+            // Mostrar mensaje de espera
+            alert("¡Bingo reclamado! Esperando verificación del líder...");
+        }
+        
+        function verifyBingoForPlayer(claimedNumbers) {
+            // Verificar que todos los números reclamados han sido llamados
+            for (const num of claimedNumbers) {
+                if (!calledNumbers.includes(num) && num !== 'FREE') {
+                    return false;
+                }
+            }
+            
+            // Verificación según el modo de juego
+            switch(gameMode) {
+                case 'line':
+                    return checkLines(claimedNumbers);
+                case 'two-lines':
+                    return checkTwoLines(claimedNumbers);
+                case 'x-pattern':
+                    return checkXPattern(claimedNumbers);
+                case 'full':
+                default:
+                    return checkFullCard(claimedNumbers);
+            }
+        }
+        
+        function checkFullCard(claimedNumbers) {
+            // Verificar que todos los números (excepto FREE) han sido reclamados
+            for (let col = 0; col < 5; col++) {
+                for (let row = 0; row < 5; row++) {
+                    if (col === 2 && row === 2) continue; // Saltar el espacio libre
+                    
+                    const number = bingoCard[col][row];
+                    if (!claimedNumbers.includes(number)) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+        
+        function checkLines(claimedNumbers) {
+            // Verificar líneas horizontales
+            for (let row = 0; row < 5; row++) {
+                let complete = true;
+                for (let col = 0; col < 5; col++) {
+                    if (col === 2 && row === 2) continue; // Saltar el espacio libre
+                    
+                    const number = bingoCard[col][row];
+                    if (!claimedNumbers.includes(number)) {
+                        complete = false;
+                        break;
+                    }
+                }
+                if (complete) return true;
+            }
+            
+            // Verificar líneas verticales
+            for (let col = 0; col < 5; col++) {
+                let complete = true;
+                for (let row = 0; row < 5; row++) {
+                    if (col === 2 && row === 2) continue; // Saltar el espacio libre
+                    
+                    const number = bingoCard[col][row];
+                    if (!claimedNumbers.includes(number)) {
+                        complete = false;
+                        break;
+                    }
+                }
+                if (complete) return true;
+            }
+            
+            // Verificar diagonales
+            let diag1Complete = true;
+            let diag2Complete = true;
+            
+            for (let i = 0; i < 5; i++) {
+                // Diagonal principal (arriba-izquierda a abajo-derecha)
+                if (i !== 2) { // El centro ya está cubierto por FREE
+                    const number1 = bingoCard[i][i];
+                    if (!claimedNumbers.includes(number1)) {
+                        diag1Complete = false;
+                    }
+                }
+                
+                // Diagonal secundaria (arriba-derecha a abajo-izquierda)
+                if (i !== 2) { // El centro ya está cubierto por FREE
+                    const number2 = bingoCard[4-i][i];
+                    if (!claimedNumbers.includes(number2)) {
+                        diag2Complete = false;
+                    }
+                }
+            }
+            
+            return diag1Complete || diag2Complete;
+        }
+        
+        function checkTwoLines(claimedNumbers) {
+            let linesFound = 0;
+            
+            // Verificar líneas horizontales
+            for (let row = 0; row < 5; row++) {
+                let complete = true;
+                for (let col = 0; col < 5; col++) {
+                    if (col === 2 && row === 2) continue; // Saltar el espacio libre
+                    
+                    const number = bingoCard[col][row];
+                    if (!claimedNumbers.includes(number)) {
+                        complete = false;
+                        break;
+                    }
+                }
+                if (complete) linesFound++;
+            }
+            
+            // Verificar líneas verticales
+            for (let col = 0; col < 5; col++) {
+                let complete = true;
+                for (let row = 0; row < 5; row++) {
+                    if (col === 2 && row === 2) continue; // Saltar el espacio libre
+                    
+                    const number = bingoCard[col][row];
+                    if (!claimedNumbers.includes(number)) {
+                        complete = false;
+                        break;
+                    }
+                }
+                if (complete) linesFound++;
+            }
+            
+            // Verificar diagonales
+            let diag1Complete = true;
+            let diag2Complete = true;
+            
+            for (let i = 0; i < 5; i++) {
+                // Diagonal principal (arriba-izquierda a abajo-derecha)
+                if (i !== 2) { // El centro ya está cubierto por FREE
+                    const number1 = bingoCard[i][i];
+                    if (!claimedNumbers.includes(number1)) {
+                        diag1Complete = false;
+                    }
+                }
+                
+                // Diagonal secundaria (arriba-derecha a abajo-izquierda)
+                if (i !== 2) { // El centro ya está cubierto por FREE
+                    const number2 = bingoCard[4-i][i];
+                    if (!claimedNumbers.includes(number2)) {
+                        diag2Complete = false;
+                    }
+                }
+            }
+            
+            if (diag1Complete) linesFound++;
+            if (diag2Complete) linesFound++;
+            
+            return linesFound >= 2;
+        }
+        
+        function checkXPattern(claimedNumbers) {
+            // Verificar patrón en X (ambas diagonales)
+            let diag1Complete = true;
+            let diag2Complete = true;
+            
+            for (let i = 0; i < 5; i++) {
+                // Diagonal principal (arriba-izquierda a abajo-derecha)
+                if (i !== 2) { // El centro ya está cubierto por FREE
+                    const number1 = bingoCard[i][i];
+                    if (!claimedNumbers.includes(number1)) {
+                        diag1Complete = false;
+                    }
+                }
+                
+                // Diagonal secundaria (arriba-derecha a abajo-izquierda)
+                if (i !== 2) { // El centro ya está cubierto por FREE
+                    const number2 = bingoCard[4-i][i];
+                    if (!claimedNumbers.includes(number2)) {
+                        diag2Complete = false;
+                    }
+                }
+            }
+            
+            return diag1Complete && diag2Complete;
+        }
+        
+        function showCelebration(player, isValid) {
+            if (!isValid) return;
+            
+            // Actualizar nombre del ganador
+            document.getElementById('winner-name').textContent = player;
+            
+            // Mostrar pantalla de celebración
+            document.getElementById('celebration-screen').style.display = 'flex';
+            
+            // Crear confeti
+            createConfetti();
+        }
+        
+        function showWinnerScreen() {
+            // Mostrar pantalla de ganador
+            document.getElementById('winner-screen').style.display = 'flex';
+            
+            // Crear confeti
+            createConfetti();
+        }
+        
+        function closeCelebration() {
+            // Ocultar pantalla de celebración
+            document.getElementById('celebration-screen').style.display = 'none';
+        }
+        
+        function closeWinnerScreen() {
+            // Ocultar pantalla de ganador
+            document.getElementById('winner-screen').style.display = 'none';
+        }
+        
+        function showCustomizeModal() {
+            const customizeModal = new bootstrap.Modal(document.getElementById('customizeModal'));
+            customizeModal.show();
+        }
+        
+        function applyCustomization() {
+            // Obtener colores seleccionados
+            const bgColorOption = document.querySelector('.modal-body .color-option.selected[data-color]');
+            const selectedColorOption = document.querySelector('.modal-body .d-flex.flex-wrap:nth-child(2) .color-option.selected');
+            
+            if (bgColorOption) {
+                cardBackgroundColor = bgColorOption.getAttribute('data-color');
+            }
+            
+            if (selectedColorOption) {
+                selectedColor = selectedColorOption.getAttribute('data-color');
+            }
+            
+            // Aplicar colores al cartón
+            const cells = document.querySelectorAll('.bingo-cell');
+            cells.forEach(cell => {
+                if (!cell.classList.contains('free') && !cell.classList.contains('selected')) {
+                    cell.style.background = cardBackgroundColor;
+                } else if (cell.classList.contains('selected')) {
+                    if (selectedColor === 'gradient-red') {
+                        cell.style.background = 'linear-gradient(to bottom, #ff6b6b, #ff5252)';
+                    } else if (selectedColor === 'gradient-teal') {
+                        cell.style.background = 'linear-gradient(to bottom, #4ecdc4, #2de0b5)';
+                    } else if (selectedColor === 'gradient-yellow') {
+                        cell.style.background = 'linear-gradient(to bottom, #ffd166, #ffb74d)';
+                    } else if (selectedColor === 'gradient-blue') {
+                        cell.style.background = 'linear-gradient(to bottom, #118ab2, #0a6c8f)';
+                    } else if (selectedColor === 'gradient-purple') {
+                        cell.style.background = 'linear-gradient(to bottom, #9b5de5, #7e3cc9)';
+                    }
+                }
+            });
+            
+            // Cerrar modal
+            bootstrap.Modal.getInstance(document.getElementById('customizeModal')).hide();
+        }
+        
+        function restartGame() {
+            // Reiniciar el juego completamente
+            calledNumbers = [];
+            gameEnded = false;
+            
+            // Actualizar almacenamiento
+            const roomData = JSON.parse(localStorage.getItem(`bingo-room-${roomCode}`) || '{}');
+            roomData.numbers = calledNumbers;
+            roomData.currentNumber = null;
+            roomData.gameEnded = false;
+            roomData.bingoClaim = null;
+            localStorage.setItem(`bingo-room-${roomCode}`, JSON.stringify(roomData));
+            
+            // Actualizar UI
+            document.getElementById('big-current-number').querySelector('.letter').textContent = '--';
+            document.getElementById('big-current-number').querySelector('.number').textContent = '--';
+            updateHistory();
+            
+            // Quitar estado de juego terminado
+            document.getElementById('leader-screen').classList.remove('game-ended');
+            document.getElementById('leader-action-buttons').style.display = 'none';
+            
+            // Notificar a los jugadores
+            const players = JSON.parse(localStorage.getItem(`bingo-players-${roomCode}`) || '[]');
+            players.forEach(player => {
+                localStorage.setItem(`bingo-restart-${player.id}`, JSON.stringify({ restart: true }));
+            });
+        }
+        
+        function continueGame() {
+            // Continuar el juego sin reiniciar los números
+            gameEnded = false;
+            
+            // Actualizar almacenamiento
+            const roomData = JSON.parse(localStorage.getItem(`bingo-room-${roomCode}`) || '{}');
+            roomData.gameEnded = false;
+            roomData.bingoClaim = null;
+            localStorage.setItem(`bingo-room-${roomCode}`, JSON.stringify(roomData));
+            
+            // Quitar estado de juego terminado
+            document.getElementById('leader-screen').classList.remove('game-ended');
+            document.getElementById('leader-action-buttons').style.display = 'none';
+            
+            // Notificar a los jugadores
+            const players = JSON.parse(localStorage.getItem(`bingo-players-${roomCode}`) || '[]');
+            players.forEach(player => {
+                localStorage.setItem(`bingo-continue-${player.id}`, JSON.stringify({ continue: true }));
+            });
+        }
+        
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#ffd166', '#06d6a0, #118ab2', '#6a11cb', '#ff9e6b'];
+            const celebrationScreen = document.getElementById('celebration-screen');
+            const winnerScreen = document.getElementById('winner-screen');
+            
+            // Limpiar confeti existente
+            const existingConfetti = document.querySelectorAll('.confetti');
+            existingConfetti.forEach(confetti => confetti.remove());
+            
+            // Crear 150 piezas de confeti
+            for (let i = 0; i < 150; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                // Formas aleatorias
+                const shapes = ['circle', 'square', 'triangle'];
+                const shape = shapes[Math.floor(Math.random() * shapes.length)];
+                
+                if (shape === 'circle') {
+                    confetti.style.borderRadius = '50%';
+                } else if (shape === 'triangle') {
+                    confetti.style.width = '0';
+                    confetti.style.height = '0';
+                    confetti.style.backgroundColor = 'transparent';
+                    confetti.style.borderLeft = '8px solid transparent';
+                    confetti.style.borderRight = '8px solid transparent';
+                    confetti.style.borderBottom = '15px solid ' + colors[Math.floor(Math.random() * colors.length)];
+                }
+                
+                // Añadir confeti a ambas pantallas
+                if (celebrationScreen.style.display === 'flex') {
+                    celebrationScreen.appendChild(confetti);
+                }
+                if (winnerScreen.style.display === 'flex') {
+                    winnerScreen.appendChild(confetti.cloneNode(true));
+                }
+                
+                // Eliminar el confeti después de que termine la animación
+                setTimeout(() => {
+                    if (confetti.parentNode) {
+                        confetti.remove();
+                    }
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>
